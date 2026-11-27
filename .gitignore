@@ -1,0 +1,28 @@
+# Local configuration backups
+/init.lua.before-*
+*.bak
+*.orig
+*~
+
+# Editor and macOS files
+.DS_Store
+._*
+*.swp
+*.swo
+/.idea/
+/.vscode/
+
+# Runtime output
+*.log
+/cache/
+/tmp/
+
+# Local secrets and environment overrides
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.p12
+*.pfx
