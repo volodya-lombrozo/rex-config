@@ -13,20 +13,21 @@ rex.bind("alt+k", "client.tab.next")
 rex.bind("alt+l", "client.tab.next")
 rex.bind("alt+.", "toggle_previous_session")
 
-local last_session_id
 rex.action{
   name = "toggle_previous_session",
   title = "Toggle Previous Session",
   description = "Switch to the session used before the current one, toggling between the last two sessions.",
   run = function(ctx)
-    local current_session_id = ctx.session_id
-    if current_session_id == nil then return end
-    local target_session_id = last_session_id
-    last_session_id = current_session_id
-    if target_session_id == nil then
-      rex.client.queue("session.previous")
-    else
-      rex.client.queue("session.select", { session_id = target_session_id })
+    if not ctx.session_id then return end
+    local previous, err = rex.call("focus_history.reverse", {
+      not_session_id = ctx.session_id,
+    })
+    if not previous then error(err) end
+    if previous.reversed then
+      rex.client.queue("session.select", {
+        session_id = previous.session_id,
+        window_id = previous.window_id,
+      })
     end
   end,
 }
@@ -86,9 +87,6 @@ rex.action{
       })
       if not created then error(create_err) end
       session_id = created.session_id
-    end
-    if ctx.session_id and session_id ~= ctx.session_id then
-      last_session_id = ctx.session_id
     end
     rex.client.queue("session.select", { session_id = session_id })
   end,
