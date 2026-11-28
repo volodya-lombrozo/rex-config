@@ -93,4 +93,29 @@ rex.action{
 }
 rex.bind("ctrl+f", "open_project_session")
 
+rex.action{
+  name = "open_active_sessions",
+  title = "Open Active Sessions",
+  description = "Search existing sessions, press Enter to jump or x to close.",
+  run = function(ctx)
+    local home = assert(os.getenv("HOME"), "HOME is not set")
+    assert(ctx.session_id, "Open a session before choosing a session")
+    assert(ctx.client_id, "A Rex client is required")
+    local opened, err = rex.call("session.new_layer", {
+      session_id = ctx.session_id,
+      bounds = { 0.1, 0.15, 0.8, 0.7 },
+      focus = true,
+      layout = rex.layout.block{
+        flavor = "com.superlogical.terminal.shell",
+        options = {
+          cwd = home,
+          command = { "/bin/bash", home .. "/.config/rex/session-picker.sh", ctx.client_id, ctx.session_id },
+        },
+      },
+    })
+    if not opened then error(err) end
+  end,
+}
+rex.bind("ctrl+s", "open_active_sessions")
+
 rex.bind("alt+c", "pane.copy_mode.enter")
