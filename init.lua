@@ -118,4 +118,4 @@ rex.action{
 }
 rex.bind("ctrl+s", "open_active_sessions")
 
-rex.bind("alt+c", "pane.copy_mode.enter")
+rex.bind("ctrl+y", "pane.copy_mode.enter")
