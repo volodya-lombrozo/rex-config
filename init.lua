@@ -119,3 +119,28 @@ rex.action{
 rex.bind("ctrl+s", "open_active_sessions")
 
 rex.bind("ctrl+y", "pane.copy_mode.enter")
+
+rex.action{
+  name = "copy_block_reference",
+  title = "Copy Rex Block Reference",
+  description = "Copy the focused block ID with a rex block id: prefix for AI prompts.",
+  run = function(ctx)
+    assert(ctx.block_id, "Focus a pane before copying its block reference")
+    assert(ctx.client_id, "A Rex client is required")
+    -- Reuse the built-in copy confirmation before adding the AI prompt prefix.
+    local confirmed, confirm_err = rex.call("client.perform", {
+      client_id = ctx.client_id,
+      session_id = ctx.session_id,
+      block_id = ctx.block_id,
+      action = "pane.copy_id",
+    })
+    if not confirmed then error(confirm_err) end
+    local copied, err = rex.exec({ "/usr/bin/pbcopy" }, {
+      stdin = "rex block id: " .. ctx.block_id,
+      timeout = 5,
+    })
+    if not copied then error(err) end
+    assert(copied.ok, copied.stderr or "Could not copy the block reference")
+  end,
+}
+rex.bind("ctrl+b", "copy_block_reference")
